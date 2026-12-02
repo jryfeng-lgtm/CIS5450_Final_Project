@@ -7,8 +7,8 @@
     "prevalence-matched": 0.3806290216918266
   },
   "Random forest": {
-    "F1-optimal": 0.26990447000923395,
-    "prevalence-matched": 0.38579132674207234
+    "F1-optimal": 0.2699044700092339,
+    "prevalence-matched": 0.3857913267420724
   },
   "XGBoost": {
     "F1-optimal": 0.2679109573364258,

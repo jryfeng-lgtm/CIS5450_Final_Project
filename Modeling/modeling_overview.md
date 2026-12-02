@@ -4,7 +4,7 @@
 - **Data:** CDC BRFSS 2022, 427,573 adults after cleaning.
 - **Target:** 1 if the person reports fewer than 7 hours of sleep. This follows the AASM recommendation of at least 7 hours for adults. There's no upper limit, because the evidence on long sleep is weaker.
 - **Predictors:** 10 categorical variables. Most of them keep an explicit `Unknown` category. We dropped 3,005 rows (under 1%) with unknown education or physical activity.
-- **Split:** 60/20/20 train/validation/test. We assign whole state × PSU clusters, so no cluster appears in more than one set. Class balance is similar across the three sets.
+- **Split:** 60/20/20 train/validation/test, using the shared `split` column from data preparation. BRFSS samples randomly within each state by telephone, and each respondent is their own primary sampling unit (PSU), so this is a random split of individual respondents. Class balance is similar across the three sets.
 - **Models:** a constant baseline, L2 logistic regression, random forest and XGBoost. All four use the same inputs and the same split.
 
 ## 2. Why Tree Models
@@ -42,11 +42,11 @@ To compute AP, we rank people by predicted probability. Each time the ranking re
 ## 5. Interpretation: Grouped Permutation Importance
 On the validation set, we shuffle one predictor across rows and measure the drop in weighted AP. We repeat this 10 times and average.
 
-- **Grouped:** We shuffle the original column, not its one-hot columns. This keeps every row valid and gives one number per predictor.
+- **Grouped:** We shuffle all encoded columns of a predictor together, such as every `state_*` column, or an ordinal code with its `_unknown` flag. This keeps every row valid and gives one number per predictor.
 - **Compared with logistic coefficients:** A coefficient gives the direction of an association, and a predictor like income has several of them. Permutation importance gives one number per predictor, measures the effect on prediction quality, and works for any model.
 - **Limitation:** Income, education and employment overlap. When one is shuffled, the model can partly recover it from the others, so its importance is underestimated. The results show what the model relies on, not what causes short sleep.
 
-## 6. Significance: Cluster Bootstrap
+## 6. Significance: Bootstrap
 The question is whether the best tree model's AP gain over logistic regression is real or just noise from which people landed in the test set.
 
-We resample the test set 1,000 times and compute the AP difference each time. If the middle 95% of these differences excludes zero, the gain is unlikely to be noise. We resample whole PSU clusters rather than individual rows. People in the same cluster tend to be similar, so resampling rows would make the interval too narrow.
+We resample the test respondents with replacement 1,000 times and compute the AP difference each time. If the middle 95% of these differences excludes zero, the gain is unlikely to be noise. Each BRFSS respondent is their own PSU, so there are no multi-person clusters to keep together, and resampling individual respondents is appropriate.
