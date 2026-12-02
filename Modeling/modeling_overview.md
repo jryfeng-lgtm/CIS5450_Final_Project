@@ -37,7 +37,7 @@ To compute AP, we rank people by predicted probability. Each time the ranking re
 
 - **Why not accuracy:** About a third of people are short sleepers. Predicting "no" for everyone already gives about 67% accuracy, which means nothing. AP focuses on the positive class and needs no cutoff.
 - **Why weighted:** Survey weights make each respondent count in proportion to the number of U.S. adults they represent.
-- **Reference points (validation):** A constant score gets AP = 0.363, the share of short sleepers. Logistic regression gets 0.454. There is real signal, but it is limited.
+- **Reference points (validation):** A constant score gets AP = 0.363, the share of short sleepers. Logistic regression gets 0.454 with the shared ordinal encoding, and 0.463 when age and education are one-hot encoded. There is real signal, but it is limited.
 
 ## 5. Interpretation: Grouped Permutation Importance
 On the validation set, we shuffle one predictor across rows and measure the drop in weighted AP. We repeat this 10 times and average.
@@ -45,8 +45,3 @@ On the validation set, we shuffle one predictor across rows and measure the drop
 - **Grouped:** We shuffle all encoded columns of a predictor together, such as every `state_*` column, or an ordinal code with its `_unknown` flag. This keeps every row valid and gives one number per predictor.
 - **Compared with logistic coefficients:** A coefficient gives the direction of an association, and a predictor like income has several of them. Permutation importance gives one number per predictor, measures the effect on prediction quality, and works for any model.
 - **Limitation:** Income, education and employment overlap. When one is shuffled, the model can partly recover it from the others, so its importance is underestimated. The results show what the model relies on, not what causes short sleep.
-
-## 6. Significance: Bootstrap
-The question is whether the best tree model's AP gain over logistic regression is real or just noise from which people landed in the test set.
-
-We resample the test respondents with replacement 1,000 times and compute the AP difference each time. If the middle 95% of these differences excludes zero, the gain is unlikely to be noise. Each BRFSS respondent is their own PSU, so there are no multi-person clusters to keep together, and resampling individual respondents is appropriate.
